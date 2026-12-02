@@ -32,7 +32,17 @@ FACTORS = [
 # Caching avoids re-reading the CSV from disk each time.
 @st.cache_data
 def load_data():
-    path = Path(__file__).resolve().parent.parent / "data" / "world_happiness_2023.csv"
+    here = Path(__file__).resolve().parent
+    candidates = [
+        here.parent / "data" / "world_happiness_2023.csv",
+        here / "data" / "world_happiness_2023.csv",
+        here / "world_happiness_2023.csv",
+        here.parent / "world_happiness_2023.csv",
+    ]
+    path = next((p for p in candidates if p.exists()), None)
+    if path is None:
+        st.error("world_happiness_2023.csv not found in the repo. Upload it to a data/ folder.")
+        st.stop()
     df = pd.read_csv(path)
     return df.rename(columns={
         "Country name": "Country",
